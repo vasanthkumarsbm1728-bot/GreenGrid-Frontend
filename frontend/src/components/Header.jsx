@@ -7,14 +7,35 @@ import {
   ChevronDown,
   User,
   Settings,
+  X,
 } from "lucide-react";
+
+const searchablePages = [
+  "Overview",
+  "Energy Management",
+  "Inventory Management",
+  "AI Forecasting",
+  "Recommendations",
+  "Analytics & Reports",
+  "Notifications",
+  "Settings",
+  "Profile",
+];
 
 export default function Header({ active, setOpen, setActive }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  const results = searchablePages.filter((page) =>
+    page.toLowerCase().includes(search.trim().toLowerCase())
+  );
 
   const navigate = (page) => {
     setActive(page);
     setMenuOpen(false);
+    setSearch("");
+    setSearchOpen(false);
   };
 
   return (
@@ -36,15 +57,65 @@ export default function Header({ active, setOpen, setActive }) {
       </div>
 
       <div className="flex items-center gap-3">
-        <div className="hidden items-center gap-2 rounded-xl bg-gray-100 px-3 py-2 md:flex">
-          <Search size={17} className="text-gray-400" />
-          <input
-            placeholder="Search dashboard..."
-            className="w-40 bg-transparent text-sm outline-none"
-          />
+        {/* Functional Page Search */}
+        <div className="relative hidden md:block">
+          <div className="flex items-center gap-2 rounded-xl bg-gray-100 px-3 py-2">
+            <Search size={17} className="text-gray-400" />
+
+            <input
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setSearchOpen(true);
+              }}
+              onFocus={() => setSearchOpen(true)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && results.length > 0) {
+                  navigate(results[0]);
+                }
+                if (e.key === "Escape") {
+                  setSearchOpen(false);
+                }
+              }}
+              placeholder="Search pages..."
+              className="w-40 bg-transparent text-sm outline-none"
+            />
+
+            {search && (
+              <button
+                onClick={() => {
+                  setSearch("");
+                  setSearchOpen(false);
+                }}
+                aria-label="Clear search"
+              >
+                <X size={15} className="text-gray-400" />
+              </button>
+            )}
+          </div>
+
+          {searchOpen && search.trim() && (
+            <div className="absolute right-0 top-12 z-50 w-64 overflow-hidden rounded-xl border border-gray-100 bg-white p-2 shadow-xl">
+              {results.length > 0 ? (
+                results.map((page) => (
+                  <button
+                    key={page}
+                    onClick={() => navigate(page)}
+                    className="block w-full rounded-lg px-3 py-3 text-left text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700"
+                  >
+                    {page}
+                  </button>
+                ))
+              ) : (
+                <p className="p-3 text-sm text-gray-400">
+                  No matching pages found.
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* Notification Bell */}
+        {/* Notifications */}
         <button
           onClick={() => navigate("Notifications")}
           className={`relative rounded-xl p-2.5 hover:bg-gray-100 ${
